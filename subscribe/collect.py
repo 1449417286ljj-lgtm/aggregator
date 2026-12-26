@@ -327,7 +327,7 @@ def aggregate(args: argparse.Namespace) -> None:
         convert_name = f'convert_{target.replace("&", "_").replace("=", "_")}'
 
         filename = subconverter.get_filename(target=target)
-        list_only = False if target == "v2ray" or target == "mixed" or "ss" in target else not args.all
+        list_only = True if target == "v2ray" or target == "mixed" or "ss" in target else not args.all
         targets.append((convert_name, filename, target, list_only, args.ignore_default_filters))
 
     for t in targets:
@@ -338,6 +338,9 @@ def aggregate(args: argparse.Namespace) -> None:
 
         if subconverter.convert(binname=subconverter_bin, artifact=t[0]):
             filepath = os.path.join(DATA_BASE, t[1])
+            _src = os.path.join(PATH, "subconverter", t[1])
+            if not os.path.exists(_src) or os.path.getsize(_src) == 0:
+                raise RuntimeError(f"generated artifact is empty: {t[1]}")
             shutil.move(os.path.join(PATH, "subconverter", t[1]), filepath)
 
             records[t[1]] = filepath
